@@ -76,6 +76,30 @@
 
 ## 7. Tres mejoras que hice en mi versión (H1.3)
 
-1.
-2.
-3.
+1.Acceso directo sin login ni fricción en el flujo principal:** En el sitio de referencia la experiencia se apoya en flujos y pantallas orientadas a cuenta/acceso; en **Consigue Labor ¡Ya!** el estudiante puede explorar vacantes y pasantías, filtrar por habilidad o modalidad, ver el detalle y postularse de inmediato con persistencia en `localStorage`[cite: 4, 6].
+
+2.Ranking y filtrado centrado en habilidades estudiantiles:** Se prioriza la selección de habilidades (`Excel`, `Python`, `HTML/CSS`, `Atención al cliente`, `Trabajo en equipo`, `SQL`, `Comunicación`, `Inglés`) con cálculo de coincidencia (`% match`) en lugar de saturar la vista con elementos distractores[cite: 5, 6].
+
+3.Rendimiento, semántica y diseño adaptable (`375 px` y `1280 px`) con código propio:** Construida desde cero con HTML, CSS y JavaScript puro, logrando una interfaz limpia en móvil y escritorio y puntajes altos en Lighthouse (`Performance: 100`, `Accessibility: 100`, `Best Practices: 96`, `SEO: 90` en Mobile)[cite: 4, 6].
+
+
+## 9. Comparativa de Lighthouse: Antes vs. Después
+
+## Comparativa de Lighthouse: Antes vs. Después
+
+| Categoría | Antes — Mobile (Computrabajo VE) | Antes — Desktop (Computrabajo VE) | Después — Mobile (`localhost:5500`) | Después — Desktop (`localhost:5500`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Performance** | `63` | `79` | `100` | `[100]` |
+| **Accessibility** | `89` | `85` | `100` | `[100]` |
+| **Best Practices** | `73` | `73` | `96` | `[96]` |
+| **SEO** | `100` | `100` | `90` | `[90]` |
+
+### Capturas de evidencia
+
+![Lighthouse antes - Mobile](img/mobile%201.JPG)
+
+![Lighthouse antes - Desktop](img/Desktop%201.JPG)
+
+![Lighthouse después - Mobile](img/lighthouse-despues-mobile.png.JPG)
+
+![Lighthouse después - Desktop](img/lighthouse-despues-desktop.png.JPG)

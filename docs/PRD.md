@@ -61,12 +61,18 @@ Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglé
 | RF-03 |Publicar, listar y filtrar vacantes o pasantías con habilidades requeridas | alta |
 | RF-04 |Calcular y ordenar el ranking de vacantes por coincidencia de habilidades | alta |
 
+
+
+
 ## 7. Requisitos no funcionales
 
 - Responsive, móvil primero (375 px y 1280 px).
 - Lighthouse ≥ 90 en Accesibilidad y Buenas prácticas.
 - 0 errores en la consola del navegador.
 - Funciona con 10.000 registros sin congelarse.
+
+
+
 
 ## 8. Modelo de datos
 
@@ -75,20 +81,80 @@ GitHub dibuja diagramas Mermaid; edita este ejemplo:
 
 ```mermaid
 erDiagram
-  CLIENTE ||--o{ PEDIDO : hace
-  PEDIDO ||--|{ LINEA_PEDIDO : contiene
-  PRODUCTO ||--o{ LINEA_PEDIDO : aparece_en
-  CLIENTE {
+  USUARIO ||--o| PERFIL_ESTUDIANTE : tiene
+  USUARIO ||--o{ VACANTE : publica
+  USUARIO ||--o{ POSTULACION : realiza
+  PERFIL_ESTUDIANTE ||--o{ HABILIDAD_ESTUDIANTE : selecciona
+  HABILIDAD ||--o{ HABILIDAD_ESTUDIANTE : coincide_en
+  VACANTE ||--o{ HABILIDAD_VACANTE : requiere
+  HABILIDAD ||--o{ HABILIDAD_VACANTE : se_evalua_en
+  VACANTE ||--o{ POSTULACION : recibe
+
+  USUARIO {
     int id PK
-    text nombre
-    text telefono
-  }
-  PEDIDO {
-    int id PK
-    int cliente_id FK
+    text correo UK
+    text rol
     timestamptz creado_en
   }
+
+  PERFIL_ESTUDIANTE {
+    int id PK
+    int usuario_id FK
+    text carrera
+    text disponibilidad
+  }
+
+  HABILIDAD {
+    int id PK
+    text nombre UK
+    text categoria
+  }
+
+  HABILIDAD_ESTUDIANTE {
+    int perfil_id PK, FK
+    int habilidad_id PK, FK
+  }
+
+  VACANTE {
+    int id PK
+    int reclutador_id FK
+    text titulo
+    text empresa
+    text ubicacion
+    text modalidad
+    text descripcion
+    timestamptz creado_en
+  }
+
+  HABILIDAD_VACANTE {
+    int vacante_id PK, FK
+    int habilidad_id PK, FK
+  }
+
+  POSTULACION {
+    int id PK
+    int vacante_id FK
+    int estudiante_id FK
+    text estado
+    timestamptz postulado_en
+  }
 ```
+
+### Tablas, tipos y restricciones (PostgreSQL)
+
+* **`usuarios`:** `id` (`SERIAL PRIMARY KEY`), `correo` (`TEXT UNIQUE NOT NULL`), `rol` (`TEXT NOT NULL CHECK (rol IN ('estudiante', 'reclutador', 'admin'))`), `creado_en` (`TIMESTAMPTZ NOT NULL DEFAULT NOW()`).
+* **`perfiles_estudiante`:** `id` (`SERIAL PRIMARY KEY`), `usuario_id` (`INT NOT NULL UNIQUE REFERENCES usuarios(id) ON DELETE CASCADE`), `carrera` (`TEXT NOT NULL`), `disponibilidad` (`TEXT NOT NULL`).
+* **`habilidades`:** `id` (`SERIAL PRIMARY KEY`), `nombre` (`TEXT UNIQUE NOT NULL`), `categoria` (`TEXT`).
+* **`habilidades_estudiante`:** `perfil_id` (`INT NOT NULL REFERENCES perfiles_estudiante(id) ON DELETE CASCADE`), `habilidad_id` (`INT NOT NULL REFERENCES habilidades(id) ON DELETE CASCADE`), clave primaria compuesta `(perfil_id, habilidad_id)`.
+* **`vacantes`:** `id` (`SERIAL PRIMARY KEY`), `reclutador_id` (`INT NOT NULL REFERENCES usuarios(id)`), `titulo` (`TEXT NOT NULL`), `empresa` (`TEXT NOT NULL`), `ubicacion` (`TEXT NOT NULL`), `modalidad` (`TEXT NOT NULL`), `descripcion` (`TEXT`), `creado_en` (`TIMESTAMPTZ NOT NULL DEFAULT NOW()`).
+* **`habilidades_vacante`:** `vacante_id` (`INT NOT NULL REFERENCES vacantes(id) ON DELETE CASCADE`), `habilidad_id` (`INT NOT NULL REFERENCES habilidades(id) ON DELETE CASCADE`), clave primaria compuesta `(vacante_id, habilidad_id)`.
+* **`postulaciones`:** `id` (`SERIAL PRIMARY KEY`), `vacante_id` (`INT NOT NULL REFERENCES vacantes(id) ON DELETE CASCADE`), `estudiante_id` (`INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE`), `estado` (`TEXT NOT NULL DEFAULT 'postulado'`), `postulado_en` (`TIMESTAMPTZ NOT NULL DEFAULT NOW()`), restricción `UNIQUE (vacante_id, estudiante_id)`.
+
+*(Nota de implementación actual: en el prototipo estático del Sprint 1, las habilidades seleccionadas y las postulaciones se persisten en `localStorage` en el navegador[cite: 1]; en la etapa de base de datos se respaldan en estas tablas).*
+
+
+
+
 
 ## 9. Reto técnico distintivo
 
