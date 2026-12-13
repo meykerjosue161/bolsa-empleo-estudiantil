@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consigue Labor ¡Ya! · Mis Postulaciones</title>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-logo" aria-hidden="true">CL</span>
+            <span class="brand-name">Consigue Labor ¡Ya!</span>
+        </div>
+        <nav class="nav-links" aria-label="Navegación principal">
+            <a href="./index.html">Ranking</a>
+            <a href="./detalle.html">Detalle de oferta</a>
+            <a href="./postulaciones.html" aria-current="page">Mis postulaciones</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero-search" aria-label="Resumen de perfil y postulaciones">
+            <h1>Mis postulaciones y habilidades activas</h1>
+            <p class="vacante-meta">
+                Revisa las vacantes o pasantías marcadas para postularte y ajusta tus habilidades activas sin registro
+                ni pagos.
+            </p>
+            <div id="skills-chips" class="skills-chips" role="group" aria-label="Habilidades del estudiante"></div>
+        </section>
+
+        <section class="vacantes-section" aria-label="Listado de postulaciones">
+            <div class="section-header">
+                <h2>Ofertas marcadas</h2>
+                <span id="contador-postulaciones" class="contador">0 postulaciones</span>
+            </div>
+            <div id="lista-postulaciones" class="vacantes-grid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Consigue Labor ¡Ya! · Recreación educativa (HTML, CSS y JS puro)</p>
+    </footer>
+
+    <script src="./main.js"></script>
+</body>
+
+</html>

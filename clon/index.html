@@ -1,19 +1,60 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
-    </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
-    </main>
-    <footer></footer>
-    <script src="./main.js"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> · Vacantes y Pasantías por Habilidades</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">CL</span>
+      <span class="brand-name">Consigue Labor ¡Ya!</span>
+    </div>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="./index.html" aria-current="page">Explorar</a>
+      <a href="#habilidades">Mis habilidades</a>
+      <a href="postulaciones.html">Mis postulaciones</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero-search" aria-label="Búsqueda y ranking por habilidades">
+      <h1>Vacantes y pasantías según tus habilidades</h1>
+      <div class="search-controls">
+        <label for="buscador-vacantes" class="sr-only">Buscar vacante o pasantía</label>
+        <input id="buscador-vacantes" type="search" placeholder="Buscar por rol, empresa o habilidad..." />
+        <select id="filtro-modalidad" aria-label="Filtrar por modalidad">
+          <option value="todas">Todas las modalidades</option>
+          <option value="Pasantía">Pasantía</option>
+          <option value="Medio tiempo">Medio tiempo</option>
+          <option value="Remoto">Remoto</option>
+        </select>
+      </div>
+
+      <div id="habilidades" class="skills-bar" aria-label="Habilidades del estudiante">
+        <span class="skills-label">Tus habilidades:</span>
+        <div id="skills-chips" class="skills-chips"></div>
+      </div>
+    </section>
+
+    <section class="results-section" aria-label="Listado de vacantes">
+      <div class="results-header">
+        <h2 id="titulo-ranking">Ranking por coincidencia</h2>
+        <span id="contador-vacantes">0 vacantes</span>
+      </div>
+      <div id="lista-vacantes" class="vacantes-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Consigue Labor ¡Ya! · Recreación educativa (HTML, CSS y JS puro)</p>
+  </footer>
+
+  <script src="./main.js"></script>
+</body>
+
 </html>
