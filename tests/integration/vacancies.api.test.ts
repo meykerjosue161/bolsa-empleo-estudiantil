@@ -13,7 +13,7 @@ try {
 const pool = createPool(process.env.TEST_DATABASE_URL!);
 const app = createApp({ pool });
 
-async function createTestCompany(name = 'Empresa Test'): Promise<number> {
+async function createTestCompany(_name = 'Empresa Test'): Promise<number> {
   const { rows } = await pool.query<{ id: number }>(
     `INSERT INTO companies (name, sector, city) VALUES ($1, 'Tecnologia', 'Caracas') RETURNING id`,
     [` ${Date.now()} ${Math.random()}`],
