@@ -1,5 +1,5 @@
 ﻿import type { Pool } from '../shared/db.ts';
-import type { CreateVacancyInput, UpdateVacancyInput, Vacancy, VacancyModality, VacancyStatus } from './vacancy.model.ts';
+import type { CreateVacancyInput, UpdateVacancyInput, Vacancy, VacancyFilter, VacancyModality, VacancyStatus } from './vacancy.model.ts';
 
 type VacancyRow = {
   id: number;
@@ -27,9 +27,31 @@ function toVacancy(row: VacancyRow): Vacancy {
 
 export function createVacancyRepository(pool: Pool) {
   return {
-    async list(): Promise<Vacancy[]> {
+    async list(filter: VacancyFilter = {}): Promise<Vacancy[]> {
+      const conditions: string[] = [];
+      const params: unknown[] = [];
+
+      if (filter.modality) {
+        params.push(filter.modality);
+        conditions.push(`modality = $${params.length}`);
+      }
+      if (filter.status) {
+        params.push(filter.status);
+        conditions.push(`status = $${params.length}`);
+      }
+      if (filter.companyId !== undefined) {
+        params.push(filter.companyId);
+        conditions.push(`company_id = $${params.length}`);
+      }
+      if (filter.q) {
+        params.push(`%${filter.q}%`);
+        conditions.push(`title ILIKE $${params.length}`);
+      }
+
+      const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
       const { rows } = await pool.query<VacancyRow>(
-        `SELECT ${COLUMNS} FROM vacancies ORDER BY created_at DESC, id DESC LIMIT 500`,
+        `SELECT ${COLUMNS} FROM vacancies ${where} ORDER BY created_at DESC, id DESC LIMIT 500`,
+        params,
       );
       return rows.map(toVacancy);
     },

@@ -13,9 +13,10 @@ try {
 const pool = createPool(process.env.TEST_DATABASE_URL!);
 const app = createApp({ pool });
 
-async function createTestCompany(): Promise<number> {
+async function createTestCompany(name = 'Empresa Test'): Promise<number> {
   const { rows } = await pool.query<{ id: number }>(
-    `INSERT INTO companies (name, sector, city) VALUES ('Empresa Test ' || clock_timestamp()::text, 'Tecnologia', 'Caracas') RETURNING id`,
+    `INSERT INTO companies (name, sector, city) VALUES ($1, 'Tecnologia', 'Caracas') RETURNING id`,
+    [` ${Date.now()} ${Math.random()}`],
   );
   return rows[0]!.id;
 }
@@ -65,6 +66,47 @@ describe('API /api/vacancies', () => {
     });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Datos no válidos');
+  });
+
+  it('filtra vacantes por modalidad, estado, empresa y busqueda q', async () => {
+    const companyA = await createTestCompany('Alfa');
+    const companyB = await createTestCompany('Beta');
+
+    await request(app).post('/api/vacancies').send({
+      companyId: companyA,
+      title: 'Pasantia Frontend React',
+      modality: 'remoto',
+      status: 'abierta',
+    });
+    await request(app).post('/api/vacancies').send({
+      companyId: companyB,
+      title: 'Analista SQL Datos',
+      modality: 'presencial',
+      status: 'cerrada',
+    });
+
+    const byModality = await request(app).get('/api/vacancies?modality=remoto');
+    expect(byModality.status).toBe(200);
+    expect(byModality.body).toHaveLength(1);
+    expect(byModality.body[0].title).toBe('Pasantia Frontend React');
+
+    const byStatus = await request(app).get('/api/vacancies?status=cerrada');
+    expect(byStatus.status).toBe(200);
+    expect(byStatus.body).toHaveLength(1);
+    expect(byStatus.body[0].title).toBe('Analista SQL Datos');
+
+    const byCompany = await request(app).get(`/api/vacancies?companyId=${companyA}`);
+    expect(byCompany.status).toBe(200);
+    expect(byCompany.body).toHaveLength(1);
+
+    const byQuery = await request(app).get('/api/vacancies?q=SQL');
+    expect(byQuery.status).toBe(200);
+    expect(byQuery.body).toHaveLength(1);
+    expect(byQuery.body[0].title).toBe('Analista SQL Datos');
+
+    const badQuery = await request(app).get('/api/vacancies?modality=invalida');
+    expect(badQuery.status).toBe(400);
+    expect(badQuery.body.error).toBe('Datos no válidos');
   });
 
   it('edita una vacante existente y devuelve 404 si no existe', async () => {
@@ -121,5 +163,3 @@ describe('API /api/vacancies', () => {
     expect(res.body.title).toBe(malicious);
   });
 });
-
-
