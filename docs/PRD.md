@@ -177,3 +177,26 @@ Entidades (6 tablas, relacion N:M en vacancy_skills): companies (1:N vacancies),
 Diagrama:
 - companies [1:N] -> vacancies [1:N] -> applications [N:1] <- [1:N] students
 - vacancies [N:M] <-> skills (tabla puente: vacancy_skills con required_level)
+```text
++---------------+       1:N       +---------------+       1:N       +---------------+
+|   companies   |---------------->|   vacancies   |---------------->|  applications |
++---------------+                 +---------------+                 +---------------+
+| id (PK)       |                 | id (PK)       |                 | id (PK)       |
+| name (UNIQUE) |                 | company_id(FK)|                 | vacancy_id(FK)|
+| sector        |                 | title         |                 | student_name  |
+| city          |                 | modality      |                 | student_email |
+| created_at    |                 | stipend_usd   |                 | status        |
++---------------+                 | status        |                 | created_at    |
+                                  | created_at    |                 +---------------+
+                                  +---------------+
+                                          |
+                                          | N:M
+                                          v
+                                  +---------------+                 +---------------+
+                                  | vacancy_skills|                 |     skills    |
+                                  +---------------+                 +---------------+
+                                  | vacancy_id(PK)|<--- 1:N --------| id (PK)       |
+                                  | skill_id (PK) |                 | name (UNIQUE) |
+                                  | required_level|                 | category      |
+                                  +---------------+                 +---------------+
+```
