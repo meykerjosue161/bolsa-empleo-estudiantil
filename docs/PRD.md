@@ -168,3 +168,12 @@ Que la BD se vuelva lenta cuando haya muchos registros
 ¿Cómo se diferenciarán las vacantes o pasantías dirigidas a estudiantes frente a ofertas generales como las de Computrabajo?
 
 ¿Qué estados tendrá una postulación (por ejemplo: enviada, en revisión, aceptada o rechazada)?
+---
+
+## Modelo Entidad-Relacion (H10.1)
+
+Entidades (6 tablas, relacion N:M en vacancy_skills): companies (1:N vacancies), vacancies (1:N applications, N:M skills via vacancy_skills), skills, students (1:N applications), applications.
+
+Diagrama:
+- companies [1:N] -> vacancies [1:N] -> applications [N:1] <- [1:N] students
+- vacancies [N:M] <-> skills (tabla puente: vacancy_skills con required_level)
