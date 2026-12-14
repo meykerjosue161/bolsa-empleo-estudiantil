@@ -168,3 +168,35 @@ Que la BD se vuelva lenta cuando haya muchos registros
 ¿Cómo se diferenciarán las vacantes o pasantías dirigidas a estudiantes frente a ofertas generales como las de Computrabajo?
 
 ¿Qué estados tendrá una postulación (por ejemplo: enviada, en revisión, aceptada o rechazada)?
+---
+
+## Modelo Entidad-Relacion (H10.1)
+
+Entidades (6 tablas, relacion N:M en vacancy_skills): companies (1:N vacancies), vacancies (1:N applications, N:M skills via vacancy_skills), skills, students (1:N applications), applications.
+
+Diagrama:
+- companies [1:N] -> vacancies [1:N] -> applications [N:1] <- [1:N] students
+- vacancies [N:M] <-> skills (tabla puente: vacancy_skills con required_level)
+```text
++---------------+       1:N       +---------------+       1:N       +---------------+
+|   companies   |---------------->|   vacancies   |---------------->|  applications |
++---------------+                 +---------------+                 +---------------+
+| id (PK)       |                 | id (PK)       |                 | id (PK)       |
+| name (UNIQUE) |                 | company_id(FK)|                 | vacancy_id(FK)|
+| sector        |                 | title         |                 | student_name  |
+| city          |                 | modality      |                 | student_email |
+| created_at    |                 | stipend_usd   |                 | status        |
++---------------+                 | status        |                 | created_at    |
+                                  | created_at    |                 +---------------+
+                                  +---------------+
+                                          |
+                                          | N:M
+                                          v
+                                  +---------------+                 +---------------+
+                                  | vacancy_skills|                 |     skills    |
+                                  +---------------+                 +---------------+
+                                  | vacancy_id(PK)|<--- 1:N --------| id (PK)       |
+                                  | skill_id (PK) |                 | name (UNIQUE) |
+                                  | required_level|                 | category      |
+                                  +---------------+                 +---------------+
+```
