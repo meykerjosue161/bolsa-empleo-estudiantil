@@ -4,6 +4,13 @@ import type { VacancyRepository } from './vacancy.repository.ts';
 
 const IdParam = z.coerce.number().int().positive();
 
+const VacancyQuery = z.object({
+  modality: z.enum(['presencial', 'remoto', 'hibrido']).optional(),
+  status: z.enum(['abierta', 'cerrada']).optional(),
+  companyId: z.coerce.number().int().positive().optional(),
+  q: z.string().trim().min(1).max(180).optional(),
+});
+
 const VacancyInput = z.object({
   companyId: z.coerce.number().int().positive(),
   title: z.string().trim().min(1).max(180),
@@ -15,8 +22,9 @@ const VacancyInput = z.object({
 export function createVacancyRouter(vacancies: VacancyRepository): Router {
   const router = Router();
 
-  router.get('/', async (_req, res) => {
-    res.json(await vacancies.list());
+  router.get('/', async (req, res) => {
+    const filter = VacancyQuery.parse(req.query);
+    res.json(await vacancies.list(filter));
   });
 
   router.get('/:id', async (req, res) => {

@@ -11,6 +11,13 @@ export interface Vacancy {
   createdAt: string;
 }
 
+export interface VacancyFilter {
+  modality?: VacancyModality;
+  status?: VacancyStatus;
+  companyId?: number;
+  q?: string;
+}
+
 export interface CreateVacancyInput {
   companyId: number;
   title: string;
