@@ -9,25 +9,94 @@
 //      y reubica todo (rehash).
 //
 // Criterio de aceptación: búsqueda en tiempo constante promedio con 10.000 registros.
+type BucketEntry<V> = [string, V];
 
 export class HashTable<V> {
-  set(_key: string, _value: V): void {
-    throw new Error('Pendiente: H3.4');
+  private buckets: Array<Array<BucketEntry<V>>>;
+  private count = 0;
+  private readonly loadFactorThreshold = 0.75;
+
+  constructor(initialCapacity = 64) {
+    const capacity = Math.max(1, initialCapacity);
+    this.buckets = Array.from({ length: capacity }, () => []);
+  }
+  private hash(key: string): number {
+    let hash = 2166136261;
+    for (let i = 0; i < key.length; i += 1) {
+      hash ^= key.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0) % this.buckets.length;
   }
 
-  get(_key: string): V | undefined {
-    throw new Error('Pendiente: H3.4');
+  private rehash(): void {
+    const previousBuckets = this.buckets;
+    this.buckets = Array.from({ length: previousBuckets.length * 2 }, () => []);
+    this.count = 0;
+
+    for (const bucket of previousBuckets) {
+      for (const [key, value] of bucket) {
+        this.set(key, value);
+      }
+    }
+  }
+  set(key: string, value: V): void {
+    const index = this.hash(key);
+    const bucket = this.buckets[index];
+
+    for (const entry of bucket) {
+      if (entry[0] === key) {
+        entry[1] = value;
+        return;
+      }
+    }
+    bucket.push([key, value]);
+    this.count += 1;
+
+    if (this.count / this.buckets.length > this.loadFactorThreshold) {
+      this.rehash();
+    }
   }
 
-  has(_key: string): boolean {
-    throw new Error('Pendiente: H3.4');
+  get(key: string): V | undefined {
+    const index = this.hash(key);
+    const bucket = this.buckets[index];
+
+    for (const [entryKey, entryValue] of bucket) {
+      if (entryKey === key) {
+        return entryValue;
+      }
+    }
+    return undefined;
   }
 
-  delete(_key: string): boolean {
-    throw new Error('Pendiente: H3.4');
+  has(key: string): boolean {
+    const index = this.hash(key);
+    const bucket = this.buckets[index];
+
+    for (const [entryKey] of bucket) {
+      if (entryKey === key) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  delete(key: string): boolean {
+    const index = this.hash(key);
+    const bucket = this.buckets[index];
+
+    for (let i = 0; i < bucket.length; i += 1) {
+      if (bucket[i][0] === key) {
+        bucket.splice(i, 1);
+        this.count -= 1;
+        return true;
+      }
+    }
+    return false;
   }
 
   get size(): number {
-    throw new Error('Pendiente: H3.4');
+    return this.count;
   }
 }
